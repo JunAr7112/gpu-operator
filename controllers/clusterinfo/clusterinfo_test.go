@@ -124,3 +124,19 @@ func TestGetContainerRuntimeOpenShiftDiscoveryFailure(t *testing.T) {
 	require.False(t, nodeListRequested,
 		"node listing should not happen when OpenShift discovery fails")
 }
+
+func TestGetOpenshiftProxySpecClientCreationFailure(t *testing.T) {
+	// A missing CA file makes client construction fail before any request is sent.
+	config := &rest.Config{
+		Host: "https://127.0.0.1:1",
+		TLSClientConfig: rest.TLSClientConfig{
+			CAFile: "/nonexistent/ca.crt",
+		},
+	}
+
+	proxySpec, err := getOpenshiftProxySpec(context.Background(), config)
+
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "error instantiating openshift config client")
+	require.Nil(t, proxySpec)
+}

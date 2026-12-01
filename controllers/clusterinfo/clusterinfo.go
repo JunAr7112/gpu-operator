@@ -349,7 +349,7 @@ func getOpenshiftProxySpec(ctx context.Context, cfg *rest.Config) (*configv1.Pro
 
 	client, err := ocpconfigv1.NewForConfig(cfg)
 	if err != nil {
-		logger.Error(err, "error instantiating openshift config client")
+		return nil, fmt.Errorf("error instantiating openshift config client: %w", err)
 	}
 
 	proxy, err := client.Proxies().Get(ctx, "cluster", metav1.GetOptions{})
